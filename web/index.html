@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Horizon — Time-Series Forecasting & Anomaly Detection</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Horizon <span class="sub">forecasting &amp; anomaly detection</span></h1>
+  <p class="tagline">From-scratch seasonal decomposition, a family of forecasters, proper walk-forward
+  backtesting (no leakage), and residual-based anomaly detection — each verified against a known
+  ground truth, not just eyeballed.</p>
+</header>
+<nav class="tabs">
+  <button class="tab-btn active" data-tab="decomp">Decomposition</button>
+  <button class="tab-btn" data-tab="forecast">Forecaster Comparison</button>
+  <button class="tab-btn" data-tab="leakage">Leakage Demo</button>
+  <button class="tab-btn" data-tab="anomaly">Anomaly Detection</button>
+</nav>
+<main>
+
+  <section class="tab-panel active" id="tab-decomp">
+    <div class="card">
+      <h2>Why this matters</h2>
+      <p>Classical decomposition splits a series into trend, seasonal, and residual components using a
+      centered moving average and detrended seasonal indices. Verified here on a zero-noise synthetic
+      series, where decomposition must recover the exact trend and seasonal shape by construction.</p>
+    </div>
+    <div class="metric-row" id="decomp-metrics"></div>
+    <div class="card">
+      <h2>Series, trend, and seasonal component (noisy demo series)</h2>
+      <svg id="decomp-chart" viewBox="0 0 760 320" width="100%"></svg>
+      <div class="legend">
+        <span><span class="dot" style="background:#8a96a3"></span>series</span>
+        <span><span class="dot" style="background:#5fd0a0"></span>trend</span>
+        <span><span class="dot" style="background:#e8a33d"></span>seasonal (offset for display)</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="tab-panel" id="tab-forecast">
+    <div class="card">
+      <h2>Why this matters</h2>
+      <p>Five forecasters — naive, seasonal-naive, exponential smoothing, Holt-Winters, and an AR(p)
+      model — are all run through the identical walk-forward backtest on the same seasonal series with
+      an injected regime change, so their errors are directly comparable.</p>
+    </div>
+    <table id="forecast-table">
+      <tr><th>Forecaster</th><th>MAE</th><th>RMSE</th></tr>
+    </table>
+    <div class="card">
+      <h2>AR(1) parameter recovery</h2>
+      <p class="hint">Fit on a known synthetic AR(1) process — a real check that the OLS closed-form fit
+      actually recovers the true coefficient, not just "runs without an error".</p>
+      <div class="metric-row" id="ar-metrics"></div>
+    </div>
+  </section>
+
+  <section class="tab-panel" id="tab-leakage">
+    <div class="card">
+      <h2>Why this matters</h2>
+      <p>The classic mistake: fit a model once on the <em>entire</em> series (future included), then
+      report its in-sample residuals as if they were forecast accuracy. This always understates the
+      true error — and the gap grows with model complexity, exactly like ordinary overfitting.</p>
+    </div>
+    <table id="leakage-table">
+      <tr><th>AR order (p)</th><th>In-sample (leaked) MAE</th><th>Honest walk-forward MAE</th><th>Gap</th></tr>
+    </table>
+    <div class="card">
+      <svg id="leakage-chart" viewBox="0 0 760 280" width="100%"></svg>
+    </div>
+  </section>
+
+  <section class="tab-panel" id="tab-anomaly">
+    <div class="card">
+      <h2>Why this matters</h2>
+      <p>One-step-ahead walk-forward residuals from a Holt-Winters forecast, run through a rolling
+      z-score (flags any point anomaly) and Page's CUSUM (flags a <em>sustained</em> shift — the right
+      tool for a regime change). The series has one real injected regime change; see which detector
+      actually finds it.</p>
+    </div>
+    <div class="metric-row" id="anomaly-metrics"></div>
+    <div class="card">
+      <h2>Walk-forward residuals, with detector flags</h2>
+      <svg id="anomaly-chart" viewBox="0 0 760 320" width="100%"></svg>
+      <div class="legend">
+        <span><span class="dot" style="background:#8a96a3"></span>residual</span>
+        <span><span class="dot" style="background:#e8613d"></span>z-score flag</span>
+        <span><span class="dot" style="background:#5fd0a0"></span>CUSUM first alarm</span>
+      </div>
+    </div>
+  </section>
+
+</main>
+<script src="app.js"></script>
+</body>
+</html>
